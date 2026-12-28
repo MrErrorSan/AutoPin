@@ -1,0 +1,21 @@
+THIRD-PARTY NOTICES FOR AUTOPIN
+
+AutoPin is licensed under the GNU GPL, version 3 or later (LICENSE.txt). It is built with Slint under the GNU GPL
+version 3. It contains the code of the Rust crates below, each under the licence shown.
+
+Licences used:
+{{#each overview}}
+  {{name}} ({{id}}): {{count}} crates
+{{/each}}
+{{#each licenses}}
+
+================================================================================
+{{name}} ({{id}})
+
+Used by:
+{{#each used_by}}
+  {{crate.name}} {{crate.version}}{{#if crate.repository}} ({{crate.repository}}){{/if}}
+{{/each}}
+
+{{{text}}}
+{{/each}}

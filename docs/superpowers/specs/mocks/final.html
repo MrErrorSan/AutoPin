@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Final mock: pick a screen</title>
+<style>
+/* The app's palette. --accent is the brand indigo. */
+:root {
+  --accent: #4a4fd0;
+  --on-accent: #ffffff;
+  --window: #f3f3f3;
+  --card: #fdfdfd;
+  --border: #e5e5e5;
+  --control-border: #c2c2c2;
+  --screen-border: #8a8a8a;
+  --text: #1b1b1b;
+  --muted: #616161;
+  --success: #0f7b0f;
+  --warning: #9d5d00;
+  --error: #c42b1c;
+  --menu: #f9f9f9;
+  --backdrop: #ccd1d6;
+  --backdrop-text: #30363b;
+  --taskbar: #e6e9ec;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --accent: #a9adff;
+  --on-accent: #000000;
+  --window: #202020;
+  --card: #2d2d2d;
+  --border: #1c1c1c;
+  --control-border: #5c5c5c;
+  --screen-border: #8f8f8f;
+  --text: #ffffff;
+  --muted: #c5c5c5;
+  --success: #6ccb5f;
+  --warning: #fce100;
+  --error: #ff99a4;
+  --menu: #2c2c2c;
+  --backdrop: #0e1012;
+  --backdrop-text: #c3c9ce;
+  --taskbar: #1a1c1e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0; min-height: 100vh; background: var(--backdrop); color: var(--text);
+  font: 14px/20px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+button, select, input { font: inherit; color: inherit; }
+h2, p { margin: 0; }
+h2 { font-size: 14px; line-height: 20px; font-weight: 600; }
+svg { display: block; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+
+/* ---- Test controls: not part of the app ---- */
+.lab {
+  padding: 10px 20px; background: #26282b; color: #f1f1f1;
+  font: 12px/18px Consolas, "Cascadia Mono", monospace;
+  display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center;
+}
+.lab-group { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.lab-group > span { margin-right: 6px; color: #c9ccd0; }
+.lab button { background: none; border: 1px dashed #8b9096; border-radius: 0; padding: 3px 8px; cursor: pointer; }
+.lab button[aria-pressed="true"] { background: #f1f1f1; color: #1b1b1b; border-style: solid; }
+.lab :focus-visible { outline-color: #ffffff; }
+
+/* ---- Plain backdrop ---- */
+.desk { display: flex; flex-wrap: wrap; gap: 32px; justify-content: center; align-items: flex-end; padding: 28px 24px; }
+.away { width: 560px; max-width: 100%; align-self: center; text-align: center; color: var(--backdrop-text); }
+
+/* ---- App window ---- */
+.window {
+  width: 560px; max-width: 100%; max-height: 800px; display: flex; flex-direction: column;
+  background: var(--window); border: 1px solid var(--screen-border); border-radius: 8px; overflow: hidden;
+}
+.window.max { width: 760px; }
+.titlebar { flex: none; display: flex; align-items: center; height: 32px; padding-left: 12px; font-size: 12px; }
+.titlebar .icon { color: var(--accent); margin-right: 8px; }
+.titlebar span { flex: 1; }
+.titlebar button { width: 46px; height: 32px; border: 0; background: none; display: grid; place-items: center; }
+.titlebar button:focus-visible { outline-offset: -3px; }
+.titlebar svg { stroke-width: 1; }
+.titlebar .icon svg { stroke-width: 2; }
+.body { overflow-y: auto; padding: 12px 20px 20px; }
+
+.banner {
+  display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; margin-bottom: 16px;
+  background: var(--card); border: 1px solid currentColor; border-radius: 6px;
+}
+.banner p { color: var(--text); }
+.banner.error { color: var(--error); }
+.banner.wait { color: var(--muted); }
+.banner svg { margin-top: 1px; }
+
+/* Drawn screens */
+.screens { display: flex; justify-content: center; align-items: flex-end; gap: 12px; padding: 4px 0 24px; }
+.screen {
+  position: relative; flex: 0 1 184px; min-width: 0; aspect-ratio: 16 / 9; padding: 6px 4px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  background: var(--card); border: 1px solid var(--screen-border); border-radius: 6px; cursor: pointer;
+}
+.screen.large { flex-basis: 212px; }
+.screens.three .screen { flex: 1 1 0; }
+.screens.three .screen.large { flex-grow: 1.25; }
+.screen b { font-weight: 600; }
+.screen span { font-size: 12px; line-height: 16px; color: var(--muted); }
+.screens.three .screen b { font-size: 12px; line-height: 16px; }
+.screen[aria-selected="true"] { border-color: var(--accent); box-shadow: inset 0 0 0 2px var(--accent); }
+.screen[aria-selected="true"] span { color: var(--text); }
+/* the stand, or a laptop's base */
+.screen::after {
+  content: ""; position: absolute; left: 50%; top: calc(100% + 5px); width: 44px; height: 3px; margin-left: -22px;
+  border-radius: 2px; background: var(--screen-border);
+}
+.screen.laptop::after { left: -5px; right: -5px; width: auto; margin: 0; }
+.screen[aria-selected="true"]::after { background: var(--accent); }
+
+/* Cards */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+.card + .label { margin-top: 20px; }
+.label { margin-bottom: 8px; }
+.card + .card, .label + .card + .card { margin-top: 20px; }
+.head { padding: 14px 16px; }
+.head .name { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; margin-bottom: 10px; }
+.small { font-size: 12px; line-height: 16px; color: var(--muted); }
+.segments { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; border: 0; margin: 0 0 8px; padding: 0; }
+.segments label { position: relative; display: block; }
+.segments input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segments span {
+  display: block; padding: 7px 4px; text-align: center; border: 1px solid var(--control-border); border-radius: 6px;
+}
+.segments input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.segments input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 2px; }
+.segments input:disabled + span { color: var(--muted); }
+.segments input:checked:disabled + span { background: none; border: 2px solid var(--screen-border); padding: 6px 3px; }
+
+.row { display: flex; align-items: center; gap: 12px; padding: 8px 16px; min-height: 53px; border-top: 1px solid var(--border); }
+.row:first-child { border-top: 0; }
+.row .main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tile {
+  flex: none; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 6px;
+  background: var(--window); border: 1px solid var(--control-border); font-size: 12px; font-weight: 600;
+}
+.state { display: flex; flex-wrap: wrap; align-items: center; column-gap: 4px; }
+.state.pinned { color: var(--success); }
+.state.cant { color: var(--error); }
+.pick { position: relative; flex: none; width: 124px; }
+.pick select {
+  appearance: none; width: 100%; padding: 5px 30px 5px 11px; background: var(--card);
+  border: 1px solid var(--control-border); border-radius: 6px; cursor: pointer;
+}
+.pick select option { background: var(--card); color: var(--text); }
+.pick select:disabled { color: var(--muted); opacity: 1; }
+.pick svg { position: absolute; right: 9px; top: 9px; pointer-events: none; }
+:disabled, :disabled + * { cursor: default; }
+.empty { padding: 20px 16px; border-top: 1px solid var(--border); color: var(--muted); }
+
+.switch { display: flex; align-items: center; gap: 12px; padding: 4px; margin: -4px; background: none; border: 0; border-radius: 6px; cursor: pointer; }
+.switch i { position: relative; width: 40px; height: 20px; border: 1px solid var(--screen-border); border-radius: 10px; }
+.switch i::after { content: ""; position: absolute; left: 3px; top: 3px; width: 12px; height: 12px; border-radius: 6px; background: var(--muted); }
+.switch[aria-checked="true"] i { background: var(--accent); border-color: var(--accent); }
+.switch[aria-checked="true"] i::after { left: auto; right: 3px; background: var(--on-accent); }
+
+/* ---- Taskbar corner, drawn like Windows' own ---- */
+.corner { width: 420px; max-width: 100%; }
+.menus { display: flex; flex-direction: column; align-items: flex-end; min-height: 200px; justify-content: flex-end; padding: 0 12px 6px; }
+.menu {
+  position: relative; background: var(--menu); border: 1px solid var(--control-border); border-radius: 8px; padding: 4px;
+  font-size: 12px; line-height: 16px;
+}
+.menu button {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 16px; text-align: left;
+  border: 0; border-radius: 4px; background: none; padding: 6px 10px; white-space: pre;
+}
+.menu button:hover, .menu button[aria-expanded="true"] { background: color-mix(in srgb, var(--text) 9%, transparent); }
+.menu button:disabled { color: var(--muted); background: none; }
+.menu button:focus-visible { outline-offset: -2px; }
+.menu hr { border: 0; border-top: 1px solid var(--control-border); margin: 4px 0; }
+.sub { position: relative; }
+.sub > .menu { position: absolute; right: calc(100% + 2px); top: -5px; }
+.taskbar { display: flex; justify-content: flex-end; align-items: center; gap: 4px; height: 48px; padding: 0 12px; background: var(--taskbar); font-size: 12px; line-height: 16px; }
+.taskbar button { width: 32px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 4px; background: none; cursor: pointer; }
+.taskbar .other { width: 28px; display: grid; place-items: center; }
+.taskbar time { margin-left: 8px; text-align: right; }
+
+@media (max-width: 480px) {
+  .lab { padding: 10px 12px; }
+  .desk { padding: 16px 0 0; }
+  .corner { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<div class="lab" role="region" aria-label="Mock controls, not part of the app">
+  <div class="lab-group" id="states"><span>Mock state</span></div>
+  <div class="lab-group" id="themes"><span>Theme</span></div>
+</div>
+
+<div class="desk">
+  <p class="away" id="away" hidden></p>
+  <main class="window" id="window" aria-label="AutoPin">
+    <div class="titlebar">
+      <div class="icon" data-logo></div><span id="app-name"></span>
+      <button id="w-min" aria-label="Minimize"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10"/></svg></button>
+      <button id="w-max" aria-label="Maximize"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" rx="1"/></svg></button>
+      <button id="w-close" aria-label="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10"/></svg></button>
+    </div>
+    <div class="body" id="body"></div>
+  </main>
+
+  <div class="corner" role="region" aria-label="Taskbar corner">
+    <div class="menus" id="menus"></div>
+    <div class="taskbar">
+      <button id="tray" aria-label="AutoPin tray icon" aria-haspopup="menu"><span data-logo></span></button>
+      <span class="other"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M2 8.8a15 15 0 0 1 20 0M5 12.9a10 10 0 0 1 14 0M8.5 16.4a5 5 0 0 1 7 0M12 20h.01"/></svg></span>
+      <span class="other"><svg width="16" height="16" viewBox="0 0 24 24"><path d="M11 5 6 9H2v6h4l5 4zM15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"/></svg></span>
+      <time>12:51<br>28/12/2026</time>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const ICONS = {
+  pin: '<path d="M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/>',
+  error: '<circle cx="12" cy="12" r="10"/><path d="M12 7v6M12 16.5h.01"/>',
+  wait: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  down: '<path d="m6 9 6 6 6-6"/>',
+  right: '<path d="m9 6 6 6-6 6"/>',
+};
+const LOGO = `<svg width="16" height="16" viewBox="0 0 48 48" style="stroke:none" aria-hidden="true"><path d="M19.5 15.3 15.5 13.5V27.5L19.5 28Z" fill="#6c66ea" stroke="#6c66ea" stroke-width="2.4" stroke-linejoin="round"/><path d="M8.5 10.3 4 8.1V25.2L8.5 26Z" fill="#a797fa" stroke="#a797fa" stroke-width="2.4" stroke-linejoin="round"/><path d="M19.5 33.5 9.5 32.5 12.5 41 19.5 38.5Z" fill="#6c66ea" stroke="#6c66ea" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 15.5 44 8.1V25.2L28 28Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 33.5 38.5 32.5 35.5 41 28 38.5Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 9V45" fill="none" stroke="#ff7a45" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="7.5" r="4" fill="#ff7a45"/></svg>`;
+document.querySelectorAll('[data-logo]').forEach(e => e.innerHTML = LOGO);
+const icon = (name, size) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+document.querySelectorAll('[data-icon]').forEach(e => e.innerHTML = icon(e.dataset.icon, e.dataset.size));
+
+const SETTINGS = ['Pin all', 'Manual', 'No pins'];
+const EXCEPTIONS = ['Default', 'Always pin', 'Never pin'];
+const EXPLAIN = {
+  'Pin all': 'Every app here shows on all desktops',
+  'Manual': 'You pin what you want',
+  'No pins': 'Nothing stays pinned here',
+};
+
+/* ---- Test data, one function per state ---- */
+function normal() {
+  return {
+    displays: [
+      { name: 'Built-in display', info: 'Primary, 1920 x 1080', kind: 'laptop', setting: 'No pins',
+        apps: ['Google Chrome', 'Visual Studio Code', 'File Explorer'] },
+      { name: 'HP E243', info: '1920 x 1080', kind: '', setting: 'Pin all',
+        apps: ['Spotify', 'Slack', 'Visual Studio Code', 'Windows Terminal'] },
+    ],
+    exceptions: { 'File Explorer': 'Always pin', 'Slack': 'Never pin', 'Microsoft Teams': 'Always pin' },
+    closed: ['Microsoft Teams'],
+    byHand: {},      // pins made by hand, which Manual leaves alone
+    refused: [],     // apps Windows won't pin
+    selected: 1, startup: true, stopped: false, settling: false,
+  };
+}
+const STATES = {
+  'normal': ['Normal', normal],
+  'first-run': ['First run', () => {
+    const s = normal();
+    s.displays.forEach(d => d.setting = 'Manual');
+    return Object.assign(s, { exceptions: {}, closed: [], selected: 0 });
+  }],
+  'one-display': ['One display', () => {
+    const s = normal();
+    s.displays.pop();
+    return Object.assign(s, { closed: ['Microsoft Teams', 'Slack'], selected: 0 });
+  }],
+  'empty-display': ['No apps on a display', () => {
+    const s = normal();
+    s.displays[1].apps = [];
+    s.closed.push('Slack');
+    return s;
+  }],
+  'many': ['Three displays, 12 apps', () => {
+    const s = normal();
+    s.displays[1].apps = ['Spotify', 'Slack', 'Windows Terminal', 'Adobe Photoshop Elements 2026 Editor'];
+    s.displays.push({ name: 'ThinkVision P32p-20', info: '3840 x 2160', kind: 'large', setting: 'Manual', apps: [
+      'Microsoft SQL Server Management Studio 21', 'Microsoft Outlook', 'Remote Desktop Connection Manager',
+      'DaVinci Resolve Studio Project Server', 'Notion Calendar'] });
+    s.exceptions['Notion Calendar'] = 'Always pin';
+    s.byHand = { 'Microsoft Outlook': 'Some pinned' };
+    s.selected = 2;
+    return s;
+  }],
+  'refused': ["Can't pin one app", () => Object.assign(normal(), { refused: ['Windows Terminal'] })],
+  'stopped': ['Pinning stopped', () => Object.assign(normal(), { stopped: true })],
+  'settling': ['Displays changing', () => Object.assign(normal(), { settling: true })],
+};
+
+const params = new URLSearchParams(location.search);
+let stateName = STATES[params.get('state')] ? params.get('state') : 'normal';
+let theme = ['light', 'dark'].includes(params.get('theme')) ? params.get('theme') : 'system';
+const NAME = 'AutoPin';
+let s = STATES[stateName][1]();
+let menuOpen = true, openSub = s.selected, away = '';
+
+/* ---- The rule table ---- */
+const exceptionOf = app => s.exceptions[app] || 'Default';
+function appState(app, setting) {
+  const ex = exceptionOf(app);
+  if (setting === 'No pins' || ex === 'Never pin') return 'Not pinned';
+  if (setting === 'Manual' && ex === 'Default') return s.byHand[app] || 'Not pinned';
+  return s.stopped || s.refused.includes(app) ? "Can't pin" : 'Pinned';
+}
+function setDisplay(i, setting) {
+  s.displays[i].setting = setting;
+  if (setting === 'No pins') s.displays[i].apps.forEach(app => delete s.byHand[app]);
+  render();
+}
+function setApp(app, value) {
+  s.exceptions[app] = value;
+  if (value === 'Never pin') delete s.byHand[app];
+  render();
+}
+
+/* ---- Drawing ---- */
+const appRow = (app, id, setting) => {
+  let state = '';
+  if (setting) {
+    const text = appState(app, setting);
+    const cls = text === 'Pinned' ? 'pinned' : text === "Can't pin" ? 'cant' : '';
+    const mark = cls === 'pinned' ? icon('pin', 12) : cls === 'cant' ? icon('error', 12) : '';
+    const note = setting === 'No pins' && exceptionOf(app) === 'Always pin' ? '<span>No pins wins here</span>' : '';
+    state = `<div class="small state ${cls}" id="${id}-state">${mark}<span>${text}${note ? '.' : ''}</span>${note}</div>`;
+  }
+  return `<div class="row"><div class="tile" aria-hidden="true">${app[0]}</div>
+    <div class="main">${app}${state}</div>
+    <div class="pick"><select id="${id}" data-app="${app}" aria-label="${app}" ${setting ? `aria-describedby="${id}-state"` : ''} ${s.settling ? 'disabled' : ''}>
+      ${EXCEPTIONS.map(e => `<option ${e === exceptionOf(app) ? 'selected' : ''}>${e}</option>`).join('')}
+    </select>${icon('down', 14)}</div></div>`;
+};
+
+function renderWindow() {
+  const d = s.displays[s.selected];
+  const banner = s.stopped
+    ? `<div class="banner error" role="alert">${icon('error', 18)}<p>Pinning doesn't work on this version of Windows. Check for an update to ${NAME}.</p></div>`
+    : s.settling ? `<div class="banner wait" role="status">${icon('wait', 18)}<p>Waiting for your displays to settle</p></div>` : '';
+  $('body').innerHTML = `${banner}
+    <div class="screens ${s.displays.length > 2 ? 'three' : ''}" role="tablist" aria-label="Displays">
+      ${s.displays.map((x, i) => `<button class="screen ${x.kind}" role="tab" id="screen-${i}" data-screen="${i}"
+        aria-selected="${i === s.selected}" aria-controls="panel" tabindex="${i === s.selected ? 0 : -1}">
+        <b>${x.name}</b><span>${x.setting}</span></button>`).join('')}
+    </div>
+    <section class="card" id="panel" role="tabpanel" aria-labelledby="screen-${s.selected}">
+      <div class="head">
+        <div class="name"><h2>${d.name}</h2><span class="small">${d.info}</span></div>
+        <fieldset class="segments" aria-label="Setting for ${d.name}" ${s.settling ? 'disabled' : ''}>
+          ${SETTINGS.map((x, i) => `<label><input type="radio" name="setting" id="setting-${i}" value="${x}"
+            aria-describedby="explain" ${x === d.setting ? 'checked' : ''}><span>${x}</span></label>`).join('')}
+        </fieldset>
+        <p class="small" id="explain">${s.stopped ? "" : EXPLAIN[d.setting]}</p>
+      </div>
+      ${d.apps.map((app, i) => appRow(app, `app-${i}`, d.setting)).join('') || '<p class="empty">No apps open here</p>'}
+    </section>
+    ${s.closed.length ? `<h2 class="label">Exceptions for apps that aren't open</h2>
+      <section class="card">${s.closed.map((app, i) => appRow(app, `closed-${i}`)).join('')}</section>` : ''}
+    <section class="card"><div class="row"><div class="main" id="startup-label">Start with Windows</div>
+      <button class="switch" id="startup" role="switch" aria-checked="${s.startup}" aria-labelledby="startup-label">
+        <span aria-hidden="true">${s.startup ? 'On' : 'Off'}</span><i></i></button></div></section>`;
+}
+
+function renderMenu() {
+  $('tray').hidden = away === 'quit';
+  $('tray').setAttribute('aria-expanded', menuOpen);
+  $('menus').innerHTML = !menuOpen ? '' : `<div class="menu" role="menu" aria-label="${NAME}">
+    <button role="menuitem" id="m-open">Open ${NAME}</button><hr>
+    ${s.displays.map((d, i) => `<div class="sub">
+      <button role="menuitem" id="m-${i}" data-sub="${i}" aria-haspopup="menu" aria-expanded="${openSub === i && !s.settling}" ${s.settling ? 'disabled' : ''}>${d.name}: ${d.setting}${icon('right', 12)}</button>
+      ${openSub === i && !s.settling ? `<div class="menu" role="menu" aria-label="${d.name}">${SETTINGS.map((x, j) =>
+        `<button role="menuitemradio" aria-checked="${x === d.setting}" id="m-${i}-${j}" data-display="${i}" data-setting="${x}">${x === d.setting ? '✓ ' : '\u2003 '}${x}</button>`).join('')}</div>` : ''}
+    </div>`).join('')}<hr>
+    <button role="menuitem" id="m-quit">Quit</button></div>`;
+}
+
+function render() {
+  $('app-name').textContent = NAME;
+  $('window').setAttribute('aria-label', NAME);
+  $('tray').setAttribute('aria-label', `${NAME} tray icon`);
+  const focused = document.activeElement && document.activeElement.id;
+  const scroll = $('body').scrollTop;
+  renderWindow();
+  renderMenu();
+  $('window').hidden = !!away;
+  $('away').hidden = !away;
+  $('away').textContent = away === 'quit' ? `${NAME} has quit. Choose a mock state to start again.`
+    : `The window is closed. ${NAME} is still in the tray: choose Open ${NAME}.`;
+  document.querySelectorAll('[data-state]').forEach(b => b.setAttribute('aria-pressed', b.dataset.state === stateName));
+  document.querySelectorAll('[data-theme-choice]').forEach(b => b.setAttribute('aria-pressed', b.dataset.themeChoice === theme));
+  $('body').scrollTop = scroll;
+  if (focused && $(focused)) $(focused).focus({ preventScroll: true });
+}
+
+/* ---- Window ---- */
+function selectScreen(i) { s.selected = i; render(); $(`screen-${i}`).focus(); }
+$('body').addEventListener('click', e => {
+  const screen = e.target.closest('[data-screen]');
+  if (screen) selectScreen(+screen.dataset.screen);
+  if (e.target.closest('#startup')) { s.startup = !s.startup; render(); }
+});
+$('body').addEventListener('change', e => {
+  if (e.target.name === 'setting') setDisplay(s.selected, e.target.value);
+  if (e.target.dataset.app) setApp(e.target.dataset.app, e.target.value);
+});
+$('body').addEventListener('keydown', e => {
+  if (!e.target.closest('[data-screen]')) return;
+  const n = s.displays.length;
+  const to = { ArrowRight: (s.selected + 1) % n, ArrowLeft: (s.selected + n - 1) % n, Home: 0, End: n - 1 }[e.key];
+  if (to !== undefined) { e.preventDefault(); selectScreen(to); }
+});
+const leave = how => { away = how; menuOpen = how !== 'quit'; render(); };
+$('w-min').onclick = $('w-close').onclick = () => leave('closed');
+$('w-max').onclick = () => $('window').classList.toggle('max');
+
+/* ---- Tray ---- */
+$('tray').onclick = () => { menuOpen = !menuOpen; render(); };
+$('menus').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (b.id === 'm-open') {
+    away = '';
+    s.closed = s.closed.filter(app => exceptionOf(app) !== 'Default'); // rows set back to Default go on the next open
+    render();
+  } else if (b.id === 'm-quit') leave('quit');
+  else if (b.dataset.sub) { openSub = openSub === +b.dataset.sub ? -1 : +b.dataset.sub; render(); }
+  else setDisplay(+b.dataset.display, b.dataset.setting);
+});
+$('menus').addEventListener('keydown', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    const menu = b.closest('.menu');
+    const items = [...menu.querySelectorAll('button:not(:disabled)')].filter(x => x.closest('.menu') === menu);
+    items[(items.indexOf(b) + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus();
+  } else if (b.dataset.sub && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) {
+    openSub = +b.dataset.sub; render(); $(`m-${openSub}-0`).focus();
+  } else if (b.dataset.display && ['ArrowLeft', 'ArrowRight', 'Escape'].includes(e.key)) {
+    openSub = -1; render(); $(`m-${b.dataset.display}`).focus();
+  } else if (e.key === 'Escape') { menuOpen = false; render(); $('tray').focus(); }
+  else return;
+  e.preventDefault();
+});
+
+/* ---- Mock controls ---- */
+function button(parent, text, key, value, onclick) {
+  const b = document.createElement('button');
+  b.textContent = text; b.dataset[key] = value; b.onclick = onclick;
+  $(parent).append(b);
+}
+function remember() {
+  try { history.replaceState(null, '', `?state=${stateName}&theme=${theme}`); } catch { /* some browsers refuse on file: */ }
+}
+for (const [name, [label, make]] of Object.entries(STATES)) button('states', label, 'state', name, () => {
+  stateName = name; s = make(); away = ''; menuOpen = true; openSub = Math.min(1, s.displays.length - 1); render(); remember();
+});
+const system = matchMedia('(prefers-color-scheme: dark)');
+const applyTheme = () => document.documentElement.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme;
+system.onchange = applyTheme;
+for (const t of ['system', 'light', 'dark']) button('themes', t[0].toUpperCase() + t.slice(1), 'themeChoice', t, () => {
+  theme = t; applyTheme(); render(); remember();
+});
+openSub = Math.min(1, s.displays.length - 1);
+applyTheme();
+render();
+</script>
+</body>
+</html>

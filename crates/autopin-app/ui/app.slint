@@ -1,0 +1,267 @@
+// The approved mock: docs/superpowers/specs/mocks/final.html.
+import { ScrollView } from "std-widgets.slint";
+import { Theme, Icons, Icon } from "theme.slint";
+import { CardFrame, RowDivider, Choice, Screen, Toggle, SyncCombo } from "controls.slint";
+
+export struct AppItem {
+    key: string,
+    name: string,
+    letter: string,
+    rule: int,      // 0 Default, 1 Always pin, 2 Never pin
+    status: string,
+    kind: int,      // 0 plain, 1 pinned, 2 can't pin
+}
+export struct DisplayItem {
+    name: string,
+    detail: string,
+    mode: int,      // 0 Pin all, 1 Manual, 2 No pins
+    laptop: bool,
+    large: bool,
+}
+
+global Words {
+    out property <[string]> modes: ["Pin all", "Manual", "No pins"];
+    out property <[string]> explain: ["Every app here shows on all desktops", "You pin what you want", "Nothing stays pinned here"];
+}
+
+component AppLine inherits HorizontalLayout {
+    in property <AppItem> app;
+    in property <bool> enabled: true;
+    callback set-rule(int);
+    padding: 8px;
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 12px;
+    VerticalLayout {
+        alignment: center;
+        Rectangle {
+            width: 28px;
+            height: 28px;
+            border-radius: Theme.radius;
+            border-width: 1px;
+            border-color: Theme.control-stroke;
+            background: Theme.window-bg;
+            Text { text: root.app.letter; font-size: 12px; font-weight: 600; color: Theme.text; accessible-role: none; }
+        }
+    }
+    VerticalLayout {
+        horizontal-stretch: 1;
+        min-height: 36px;
+        alignment: center;
+        Text { text: root.app.name; color: Theme.text; overflow: elide; }
+        if root.app.status != "": HorizontalLayout {
+            spacing: 4px;
+            if root.app.kind != 0: VerticalLayout {
+                alignment: center;
+                Icon {
+                    size: 12px;
+                    commands: root.app.kind == 1 ? Icons.pin : Icons.error;
+                    stroke: root.app.kind == 1 ? Theme.success : Theme.error;
+                }
+            }
+            Text {
+                text: root.app.status;
+                font-size: 12px;
+                horizontal-stretch: 1;
+                overflow: elide;
+                color: root.app.kind == 1 ? Theme.success : root.app.kind == 2 ? Theme.error : Theme.text-secondary;
+            }
+        }
+    }
+    VerticalLayout {
+        alignment: center;
+        SyncCombo {
+            width: 128px;
+            enabled: root.enabled;
+            model: ["Default", "Always pin", "Never pin"];
+            index: root.app.rule;
+            accessible-label: root.app.name;
+            selected => { root.set-rule(self.current-index); }
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    in property <[DisplayItem]> displays;
+    in property <[AppItem]> apps;           // on the selected display
+    in property <[AppItem]> closed;
+    in property <int> selected;
+    in property <string> notice;
+    in property <bool> settling;
+    in property <bool> stopped;
+    in property <bool> start-with-windows;
+    callback select(int);
+    callback set-mode(int);
+    callback set-rule(string, string, int);
+    callback set-start(bool);
+
+    property <DisplayItem> current: root.displays[root.selected];
+    property <int> count: root.displays.length;
+    property <length> content: root.width - 40px;
+    // Up to three across at full size; more share the width.
+    property <length> screen: min(184px, (root.content - (root.count - 1) * 16px) / max(1, root.count));
+
+    title: "AutoPin";
+    icon: @image-url("app-icon-64.png");
+    preferred-width: 560px;
+    preferred-height: 700px;
+    min-width: 420px;
+    min-height: 360px;
+    background: Theme.window-bg;
+    default-font-family: "Segoe UI Variable Text";
+    default-font-size: 14px;
+
+    ScrollView {
+        VerticalLayout {
+            alignment: start;
+            padding: 20px;
+            padding-top: 16px;
+            spacing: 20px;
+
+            if root.notice != "": CardFrame {
+                border-color: root.settling ? Theme.text-secondary : Theme.error;
+                accessible-role: text;
+                accessible-label: root.notice;
+                HorizontalLayout {
+                    padding: 12px;
+                    padding-left: 16px;
+                    spacing: 12px;
+                    VerticalLayout {
+                        alignment: center;
+                        Icon {
+                            size: 18px;
+                            commands: root.settling ? Icons.wait : Icons.error;
+                            stroke: root.settling ? Theme.text-secondary : Theme.error;
+                        }
+                    }
+                    Text { text: root.notice; horizontal-stretch: 1; wrap: word-wrap; color: Theme.text; accessible-role: none; }
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 16px;
+                for d[i] in root.displays: VerticalLayout {
+                    alignment: end;
+                    Screen {
+                        width: root.screen;
+                        height: root.screen * 9 / 16 * (d.large ? 1.15 : 1) + 8px;
+                        name: d.name;
+                        setting: Words.modes[d.mode];
+                        laptop: d.laptop;
+                        small: root.count > 2;
+                        chosen: i == root.selected;
+                        clicked => { root.select(i); }
+                    }
+                }
+            }
+
+            if root.count > 0: CardFrame {
+                VerticalLayout {
+                    VerticalLayout {
+                        padding: 16px;
+                        padding-top: 14px;
+                        padding-bottom: 14px;
+                        spacing: 10px;
+                        HorizontalLayout {
+                            alignment: start;
+                            spacing: 8px;
+                            Text { text: root.current.name; font-weight: 600; color: Theme.text; }
+                            Text { text: root.current.detail; font-size: 12px; vertical-alignment: center; color: Theme.text-secondary; }
+                        }
+                        HorizontalLayout {
+                            spacing: 6px;
+                            for mode[i] in Words.modes: Choice {
+                                width: (root.content - 44px) / 3;
+                                group: root.current.name;
+                                text: mode;
+                                chosen: root.current.mode == i;
+                                enabled: !root.settling;
+                                clicked => { root.set-mode(i); }
+                            }
+                        }
+                        if !root.stopped: Text { text: Words.explain[root.current.mode]; font-size: 12px; color: Theme.text-secondary; }
+                    }
+                    for app in root.apps: VerticalLayout {
+                        RowDivider { }
+                        AppLine {
+                            app: app;
+                            enabled: !root.settling;
+                            set-rule(r) => { root.set-rule(app.key, app.name, r); }
+                        }
+                    }
+                    if root.apps.length == 0: VerticalLayout {
+                        RowDivider { }
+                        HorizontalLayout {
+                            padding: 16px;
+                            Text { text: "No apps open here"; color: Theme.text-secondary; }
+                        }
+                    }
+                }
+            }
+
+            if root.closed.length > 0: VerticalLayout {
+                spacing: 8px;
+                Text { text: "Exceptions for apps that aren't open"; font-weight: 600; color: Theme.text; }
+                CardFrame {
+                    VerticalLayout {
+                        for app[i] in root.closed: VerticalLayout {
+                            if i > 0: RowDivider { }
+                            AppLine {
+                                app: app;
+                                enabled: !root.settling;
+                                set-rule(r) => { root.set-rule(app.key, app.name, r); }
+                            }
+                        }
+                    }
+                }
+            }
+
+            CardFrame {
+                HorizontalLayout {
+                    padding: 16px;
+                    spacing: 12px;
+                    Text { text: "Start with Windows"; horizontal-stretch: 1; vertical-alignment: center; color: Theme.text; }
+                    Text { text: root.start-with-windows ? "On" : "Off"; vertical-alignment: center; color: Theme.text; accessible-role: none; }
+                    Toggle {
+                        label: "Start with Windows";
+                        checked: root.start-with-windows;
+                        toggled(on) => { root.set-start(on); }
+                    }
+                }
+            }
+        }
+    }
+}
+
+export component Tray inherits SystemTrayIcon {
+    in property <[DisplayItem]> displays;
+    in property <bool> settling;
+    in property <string> hint: "AutoPin";
+    callback open();
+    callback set-mode(int, int);
+    callback quit();
+
+    icon: @image-url("tray-32.png");
+    tooltip: root.hint;
+    title: "AutoPin";
+    clicked => { root.open(); }
+
+    Menu {
+        MenuItem { title: "Open AutoPin"; activated => { root.open(); } }
+        MenuSeparator { }
+        for d[i] in root.displays: Menu {
+            title: d.name + ": " + Words.modes[d.mode];
+            enabled: !root.settling;
+            for mode[j] in Words.modes: MenuItem {
+                // Slint 1.18.1 draws no check mark on Windows, so it is in the title.
+                checkable: true;
+                checked: d.mode == j;
+                title: (d.mode == j ? "\u{2713}  " : "\u{2003}  ") + mode;
+                activated => { root.set-mode(i, j); }
+            }
+        }
+        MenuSeparator { }
+        MenuItem { title: "Quit"; activated => { root.quit(); } }
+    }
+}
