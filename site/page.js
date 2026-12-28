@@ -27,7 +27,7 @@ const small=()=>innerWidth<=820;
 function phone(z){
   const app=q('.app',desk),home=small()?desk:q('.right .scr',desk);if(app.parentNode!==home)home.append(app);
   if(!small())return;
-  const H=stage.clientHeight&&q('.first').clientHeight||innerHeight,hello=q('.hello'),a=H-hello.offsetTop-hello.offsetHeight-32,b=Math.min(640,H-56-Math.max(...qa('.steps li').map(l=>l.offsetHeight))-34);
+  const H=(stage.clientHeight&&q('.first').clientHeight||innerHeight)-(document.documentElement.classList.contains('seen')?36:0),hello=q('.hello'),a=H-hello.offsetTop-hello.offsetHeight-32,b=Math.min(640,H-56-Math.max(...qa('.steps li').map(l=>l.offsetHeight))-34);
   desk.style.cssText=`height:${a+(b-a)*z}px`;
 }
 let skip=()=>{};
@@ -39,11 +39,11 @@ if(document.documentElement.classList.contains('move')){
   const END=REST.at(-1);
   // Once one of these moves has begun it finishes, so no desktop or window stops halfway.
   const MOVES=[[.03,.55],[1,1.8],[2.13,3.3],[3.55,4.9],[5.15,END]];
-  let t=0,goal=0,last=0,wait,rung=0,open=true,deepest=0,leaving=false,ended=0,settle;
+  let t=0,goal=0,last=0,wait,rung=0,open=true,deepest=0,leaving=false,ended=0,off=false,settle;
   const extra=()=>story.offsetHeight-stage.offsetHeight,jumpTo=y=>scrollTo({top:y,behavior:'instant'});
   // Folding and unfolding cannot be seen: the picture is pinned, and what is below keeps its place.
   function fold(){if(!open)return;const y=scrollY-extra();open=false;root.classList.remove('wait');root.classList.add('folded');jumpTo(Math.max(0,y))}
-  function unfold(){if(open||scrollY>0||t)return;open=true;deepest=0;root.classList.remove('folded')}
+  function unfold(){if(off||open||scrollY>0||t)return;open=true;deepest=0;root.classList.remove('folded')}
   function start(){t=goal=deepest=ended=0;soon()}
   // Each step takes an equal share of the scrolling, and the last quarter of it rests.
   const timeAt=x=>{const n=REST.length-1,i=Math.min(n-1,Math.floor(x*n)),v=REST[i]+(REST[i+1]-REST[i])*part((x*n-i)/.75);return MOVES.find(([a,b])=>v>a&&v<b)?.[1]??v};
@@ -53,7 +53,7 @@ if(document.documentElement.classList.contains('move')){
     // The further behind the scrolling, the faster it plays.
     t=Math.min(goal,t+dt*Math.min(2.2,Math.max(1,(goal-t)*1.3)));
     if(t<goal)soon();
-    if(t<END)ended=0;else if(!ended){ended=now;setTimeout(soon,420)}
+    if(t<END)ended=0;else if(!ended){ended=now;demo.hidden=false;root.classList.add('seen');tint();setTimeout(soon,420)}
     if(ended&&now-ended>400)root.classList.remove('wait');
     const h=stage.clientHeight,wide=!small();
     if(wide)phone(0);
@@ -76,7 +76,7 @@ if(document.documentElement.classList.contains('move')){
   function soon(){wait??=requestAnimationFrame(tell)}
 
   // Someone who scrolls faster than the story can play waits at its last screen, not in an empty stretch.
-  const begin=()=>{unfold();if(open&&!ended)root.classList.add('wait')};
+  const begin=()=>{unfold();if(open&&!ended&&!off)root.classList.add('wait')};
   const follow=()=>{
     clearTimeout(settle);settle=setTimeout(rest,200);
     if(!open||leaving)return;
@@ -87,12 +87,20 @@ if(document.documentElement.classList.contains('move')){
   };
   // Scrolling up inside the story goes back to the starting screen.
   function home(){
-    leaving=true;stage.animate({opacity:[1,0]},{duration:140,fill:'forwards'}).onfinish=e=>{leaving=false;jumpTo(0);start();requestAnimationFrame(()=>{e.target.cancel();stage.animate({opacity:[0,1]},220)})};
+    leaving=true;stage.animate({opacity:[1,0]},{duration:140,fill:'forwards'}).onfinish=e=>{leaving=false;if(off)fold();else jumpTo(0);start();requestAnimationFrame(()=>{e.target.cancel();stage.animate({opacity:[0,1]},220)})};
   }
+  // Once the story has been seen, it can be switched off. A new visit or a refresh starts with it on.
+  const demo=q('.demo');
+  demo.onclick=()=>{
+    off=!off;demo.classList.toggle('off',off);q('span',demo).textContent=off?'Play demo':'Pause demo';
+    if(!off){scrollTo({top:0,behavior:'smooth'});unfold()}else if(open&&goal&&!past()){if(!leaving)home()}else{fold();start()}
+  };
+  // White over the dark parts of the page, dark over the light ones.
+  const tint=()=>{const y=innerHeight-demo.offsetHeight/4-parseFloat(getComputedStyle(demo).bottom);demo.classList.toggle('ink',['.real','.inst'].some(s=>{const b=q(s).getBoundingClientRect();return b.height&&b.top<=y&&b.bottom>y&&getComputedStyle(q(s)).color!=='rgb(255, 255, 255)'}))};
   const past=()=>stage.getBoundingClientRect().bottom<=q('.top').offsetHeight;
   function rest(){if(past()){fold();start()}unfold()}
   let before=scrollY;
-  addEventListener('scroll',()=>{if(open&&scrollY<before&&past()){fold();start()}before=scrollY;follow()},{passive:true});
+  addEventListener('scroll',()=>{if(open&&scrollY<before&&past()){fold();start()}before=scrollY;follow();if(!demo.hidden)tint()},{passive:true});
   addEventListener('resize',soon);
   for(const e of['wheel','touchstart'])addEventListener(e,begin,{passive:true});
   // Links, Tab and End go straight there, past the story.
@@ -105,7 +113,7 @@ if(document.documentElement.classList.contains('move')){
   qa('.steps li').forEach((li,i)=>{const s=document.createElement('div'),d=desk.cloneNode(true);d.style.cssText='';s.className='still';d.setAttribute('aria-hidden','true');s.append(d);li.append(s);draw(d,REST[i+1])});
 }
 // Back to top shows once the starting screen and the story are out of view.
-new IntersectionObserver(l=>q('.up').classList.toggle('on',!l.at(-1).isIntersecting)).observe(q('.first'));
+new IntersectionObserver(l=>q('.up').classList.toggle('on',!l.at(-1).isIntersecting),{rootMargin:'-70px 0px 0px'}).observe(q('.first'));
 qa('.cmd button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);b.textContent='Copied'}catch{getSelection().selectAllChildren(b.previousElementSibling);b.textContent='Press Ctrl+C'}setTimeout(()=>b.textContent='Copy',2000)});
 
 // Points the download links straight at the latest setup. Without an answer they open the release page.
