@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -7,7 +7,7 @@
 <meta name="description" content="Keep your second monitor the same while you switch virtual desktops in Windows 11. AutoPin pins its windows to all desktops automatically. Free and open source.">
 <link rel="canonical" href="https://mrerrorsan.github.io/AutoPin/">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#123344">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="AutoPin">
 <meta property="og:title" content="AutoPin: virtual desktops per monitor for Windows 11">
@@ -16,7 +16,7 @@
 <meta property="og:image" content="https://mrerrorsan.github.io/AutoPin/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="AutoPin: one monitor switches desktops, the other stays">
+<meta property="og:image:alt" content="Two monitors under the words: Switch desktops on one monitor. Keep the other still.">
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
 {
@@ -35,113 +35,35 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
 }
 </script>
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script>if(!matchMedia('(prefers-reduced-motion:reduce)').matches)document.documentElement.className='move'</script>
+<script src="page.js" defer></script>
 </head>
 <body>
-<header class="top wrap">
-  <a class="brand" href="./"><img src="logo.svg" width="36" height="36" alt="">AutoPin</a>
-  <nav aria-label="Page">
-    <a href="#install">Install</a>
-    <a href="#questions">Questions</a>
-    <a href="https://github.com/MrErrorSan/AutoPin">GitHub</a>
-  </nav>
-</header>
-
-<main>
-<section class="hero wrap">
-  <h1>Switch desktops on one monitor. Keep the other still.</h1>
-  <p class="lead">Windows 11 switches virtual desktops on every monitor at once. AutoPin keeps the monitor you choose the same, by pinning its windows to all desktops for you.</p>
-  <p class="actions">
-    <a class="button" data-download href="https://github.com/MrErrorSan/AutoPin/releases/latest">Download for Windows 11</a>
-    <span class="fine">Free and open source. <span data-version></span></span>
-  </p>
-</section>
-
-<section class="demo wrap" aria-labelledby="demo-title">
-  <h2 id="demo-title" class="sr">Try it: switch desktops with AutoPin on and off</h2>
-  <div class="desk" data-desktop="1" data-autopin="on">
-    <div class="monitor">
-      <div class="screen" aria-hidden="true"><div class="track">
-        <div class="pane"><div class="win code"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
-        <div class="pane"><div class="win web"><b></b><i></i><i></i><i></i></div><div class="win note"><i></i><i></i><i></i></div></div>
-        <div class="pane"><div class="win sheet"></div></div>
-      </div></div>
-      <div class="stand"></div>
-      <p>Main monitor</p>
-    </div>
-    <div class="monitor second">
-      <div class="screen" aria-hidden="true"><div class="track">
-        <div class="pane"><div class="win chat"><i></i><i></i><i></i><i></i></div><div class="win music"><b></b><i></i><i></i></div></div>
-        <div class="pane"></div>
-        <div class="pane"></div>
-      </div></div>
-      <div class="stand"></div>
-      <p>Second monitor</p>
-    </div>
-  </div>
-  <div class="controls">
-    <div class="seg" role="group" aria-label="Switch desktop">
-      <button type="button" data-go="1" aria-pressed="true">Desktop 1</button>
-      <button type="button" data-go="2" aria-pressed="false">Desktop 2</button>
-      <button type="button" data-go="3" aria-pressed="false">Desktop 3</button>
-    </div>
-    <button type="button" class="switch" role="switch" aria-checked="true"><span class="knob"></span>AutoPin</button>
-  </div>
-  <p class="status">Chat and music stay on the second monitor.</p>
-</section>
-
-<section class="wrap settings">
-  <h2>One setting for each monitor</h2>
-  <p>Main or secondary makes no difference, and any combination works.</p>
-  <dl>
-    <div><dt>Pin all</dt><dd>Every app on this monitor shows on all virtual desktops, including ones you open later.</dd></div>
-    <div><dt>Manual</dt><dd>You pin what you want. New monitors start here.</dd></div>
-    <div><dt>No pins</dt><dd>Nothing stays pinned on this monitor.</dd></div>
-  </dl>
-</section>
-
-<section class="wrap split">
-  <img src="autopin.png" width="562" height="732" loading="lazy" alt="AutoPin's window. Two monitors are drawn as screens; the second is set to Pin all, and Visual Studio Code is listed there as pinned.">
-  <div>
-    <h2>It does the right-clicking for you</h2>
-    <p>Without AutoPin, you open Task View, right-click a window and choose “Show this window on all desktops”. Then you do it again for the next window.</p>
-    <ul>
-      <li><strong>Make exceptions.</strong> Always pin an app, or never pin it, whichever monitor it’s on.</li>
-      <li><strong>Drag freely.</strong> A window takes on the setting of the monitor you drop it on.</li>
-      <li><strong>Unplug and reconnect.</strong> AutoPin remembers each monitor’s setting, on any port or dock.</li>
-      <li><strong>Quit cleanly.</strong> AutoPin removes its pins and puts windows back on their own desktops.</li>
-      <li><strong>Forget it’s there.</strong> It sits in the tray, uses about 35 MB of memory and never goes online.</li>
-    </ul>
-  </div>
-</section>
-
-<section class="wrap install" id="install">
-  <h2>Install</h2>
-  <p>Paste this into PowerShell. It installs the latest release and opens AutoPin. Run it again to update.</p>
-  <div class="cmd"><code id="cmd" tabindex="0">irm https://raw.githubusercontent.com/MrErrorSan/AutoPin/main/install.ps1 | iex</code><button type="button" id="copy">Copy</button></div>
-  <p>Or <a data-download href="https://github.com/MrErrorSan/AutoPin/releases/latest">download the setup</a>. It isn’t code-signed yet, so if SmartScreen warns, choose <strong>More info</strong>, then <strong>Run anyway</strong>.</p>
-  <p>You need Windows 11 version 24H2 or later, 64-bit. Administrator rights aren’t needed.</p>
-</section>
-
-<section class="wrap questions" id="questions">
-  <h2>Questions</h2>
-  <h3>Can Windows 11 have separate virtual desktops on each monitor?</h3>
-  <p>Not by itself: switching always changes every monitor. AutoPin gets you the most wanted part, one monitor that stays while the others switch. It doesn’t give each monitor its own list of desktops, as macOS Spaces can.</p>
-  <h3>How do I keep my second monitor the same when I switch desktops?</h3>
-  <p>Open AutoPin, click that monitor and choose <strong>Pin all</strong>.</p>
-  <h3>How do I show an app on all desktops automatically?</h3>
-  <p>Open the app, then set it to <strong>Always pin</strong> in AutoPin. It’s remembered, so the app is pinned the next time you open it too.</p>
-  <h3>Does it work on Windows 10?</h3>
-  <p>No. It needs Windows 11 version 24H2 or later.</p>
-  <h3>Could a Windows update break it?</h3>
-  <p>It could: Microsoft doesn’t document the part of Windows that pins windows. After each update, AutoPin first tests pinning on a window of its own. If that fails, it stops pinning and tells you.</p>
-  <p class="ask">Something else? <a href="https://github.com/MrErrorSan/AutoPin/issues">Open an issue on GitHub</a>.</p>
-</section>
-</main>
-
-<footer class="wrap">
-  <p>AutoPin is free software under the <a href="https://github.com/MrErrorSan/AutoPin/blob/main/LICENSE">GPL-3.0-or-later licence</a>. Made with <a href="https://slint.dev">Slint</a>. Not affiliated with Microsoft; Windows is a trademark of Microsoft.</p>
-</footer>
-<script src="page.js"></script>
+<header class="top"><a class="name" href="./"><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 48 48"><path d="M20 15.5 16.5 13.9V27.4L20 28Z" fill="#3b3fb8" stroke="#3b3fb8" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.2 11.9 10.2 11V26.3L12.2 26.7Z" fill="#6a5be0" stroke="#6a5be0" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.9 9 4 8.1V25.2L5.9 25.6Z" fill="#a797fa" stroke="#a797fa" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 33.5 16.5 33.2V39.7L20 38.5Z" fill="#3b3fb8" stroke="#3b3fb8" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.2 32.8 9.5 32.5 12.2 39.7Z" fill="#6a5be0" stroke="#6a5be0" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 15.5 44 8.1V25.2L28 28Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 33.5 38.5 32.5 35.5 41 28 38.5Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 9V45" fill="none" stroke="#ff7a45" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="7.5" r="4" fill="#ff7a45"/></svg>AutoPin</a><a href="#install">Install</a><a class="src" href="https://github.com/MrErrorSan/AutoPin">Source</a><a class="btn" data-download href="https://github.com/MrErrorSan/AutoPin/releases/latest">Download</a></header>
+<main><section class="story"><div class="stage"><div class="first">
+<div class="desk" data-pin="all" role="img" aria-label="Two monitors side by side. The right one shows a chat.">
+<div class="mon left"><div class="scr"><div class="track">
+<div class="pane"><div class="wall"></div><div class="win mail"><header>Mail</header><div><ul><li><b>Hana Yusuf</b>Friday’s site visit</li><li><b>Print shop</b>Your order is ready</li><li><b>Omar Reyes</b>Re: March invoice</li><li><b>Library</b>2 books due soon</li></ul><article><b>Friday’s site visit</b><p>Hi, can we move it to 2 pm? The contractor is only free after lunch.</p><p>I’ll bring the drawings.</p><p>Hana</p></article></div></div></div>
+<div class="pane"><div class="wall"></div><div class="win photo"><header>Photos</header><img src="photo.webp" alt=""></div><div class="win music"><header>Music</header><div><p><b>Clair de lune</b>Debussy</p></div></div></div></div></div><div class="foot"></div></div>
+<div class="mon right"><div class="scr"><div class="track">
+<div class="pane"><div class="wall"></div><div class="win chat"><header>Chat</header><span class="mark">Pinned</span><div><p class="old"><b>Lena</b>Still on for Saturday?</p><p class="me">Yes! I’ll drive.</p><p class="new"><span><b>Lena</b>See you at 8!</span></p></div></div></div>
+<div class="pane"><div class="wall"></div></div></div>
+<div class="win app"><header><svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" viewBox="0 0 48 48"><path d="M20 15.5 16.5 13.9V27.4L20 28Z" fill="#3b3fb8" stroke="#3b3fb8" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.2 11.9 10.2 11V26.3L12.2 26.7Z" fill="#6a5be0" stroke="#6a5be0" stroke-width="2.4" stroke-linejoin="round"/><path d="M5.9 9 4 8.1V25.2L5.9 25.6Z" fill="#a797fa" stroke="#a797fa" stroke-width="2.4" stroke-linejoin="round"/><path d="M20 33.5 16.5 33.2V39.7L20 38.5Z" fill="#3b3fb8" stroke="#3b3fb8" stroke-width="2.4" stroke-linejoin="round"/><path d="M12.2 32.8 9.5 32.5 12.2 39.7Z" fill="#6a5be0" stroke="#6a5be0" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 15.5 44 8.1V25.2L28 28Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M28 33.5 38.5 32.5 35.5 41 28 38.5Z" fill="#ff7a45" stroke="#ff7a45" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 9V45" fill="none" stroke="#ff7a45" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="7.5" r="4" fill="#ff7a45"/></svg>AutoPin</header><div class="in"><div class="pick"><span>Left</span><span>Right</span></div><div class="modes"><span class="all">Pin all</span><span class="man">Manual</span><span>No pins</span></div></div></div></div><div class="foot"></div></div>
+<div class="win music" hidden><header>Music</header><div><p><b>Clair de lune</b>Debussy</p></div><span class="mark">Pinned</span></div><div class="rip" aria-hidden="true"></div><svg class="ptr" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 2v18l5-4.6 3 7 3.4-1.5-3-6.8H18z" fill="#fff" stroke="#0b0d0e" stroke-width="1.5"/></svg>
+</div>
+<div class="hello"><h1>Switch desktops on one monitor. Keep the other still.</h1><p>Your chat or music stays on the second screen, whatever you do on the first.</p><a class="btn" data-download href="https://github.com/MrErrorSan/AutoPin/releases/latest">Download for Windows 11</a><small>Free. Scroll to see how it works.</small></div></div>
+<ol class="steps"><li><h2>Mail on the left screen. Chat on the right.</h2></li><li><h2>Switch desktops, and Windows changes both. Your chat is gone.</h2></li><li><h2>Press Pin all once. Your chat is back.</h2></li><li><h2>Drag any app over. AutoPin pins it for you.</h2></li><li><h2>Now only the left screen switches. Chat and music stay.</h2></li></ol>
+<div class="keys" aria-hidden="true"><span>Ctrl</span><span><svg viewBox="0 0 24 24" fill="#1b2329"><path d="M2 2h9.3v9.3H2zM12.7 2H22v9.3h-9.3zM2 12.7h9.3V22H2zM12.7 12.7H22V22h-9.3z"/></svg></span><span class="arrow">→</span></div>
+</div></section>
+<section class="real"><div><h2>Two clicks, once</h2><p>Click the monitor that should stay. Press Pin all. From then on, AutoPin does the rest.</p></div><figure class="shot" data-watch><img src="app.webp" width="562" height="440" alt="The AutoPin window: two monitors to choose from, and the buttons Pin all, Manual and No pins"><span class="ring" style="left:49%;top:6%;width:38%;height:33%"><b>1</b></span><span class="ring r2" style="left:3%;top:47.5%;width:35%;height:14%"><b>2</b></span></figure></section>
+<section class="inst" id="install"><div><h2>Install AutoPin</h2><a class="btn big" data-download href="https://github.com/MrErrorSan/AutoPin/releases/latest">Download the setup</a><p>Free, <span data-size>6 MB</span>. For Windows 11, version 24H2 or newer.</p><p>No account, no ads, and it never goes online.</p></div>
+<figure class="warn" data-watch><figcaption>If Windows shows this, click the circled words. The setup isn’t code-signed yet.</figcaption><div class="dlg"><strong>Windows protected your PC</strong><span>Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.</span><span><u class="c">More info<span class="ring"></span></u></span><span class="btns"><i>Don’t run</i></span></div><div class="dlg then"><strong>Windows protected your PC</strong><span>Microsoft Defender SmartScreen prevented an unrecognized app from starting.</span><span>App: <span data-file>AutoPin-Setup-0.0.1.exe</span><br>Publisher: Unknown publisher</span><span class="btns"><i class="c">Run anyway<span class="ring r2"></span></i><i>Don’t run</i></span></div></figure>
+<details><summary>Prefer the terminal?</summary><p>Paste this into PowerShell:</p><div class="cmd"><code tabindex="0">irm https://raw.githubusercontent.com/MrErrorSan/AutoPin/main/install.ps1 | iex</code><button>Copy</button></div></details>
+<details><summary>Can Windows 11 have separate virtual desktops on each monitor?</summary><p>Not by itself: switching always changes every monitor. AutoPin gives you one monitor that stays while the others switch. It doesn’t give each monitor its own list of desktops, as macOS Spaces can.</p></details>
+<details><summary>Can one app be different?</summary><p>Yes. Set it to Always pin or Never pin, and AutoPin remembers.</p></details>
+<details><summary>Could a Windows update break it?</summary><p>It could: Microsoft doesn’t document the part of Windows that pins windows. After each update AutoPin first tests pinning on a window of its own. If that fails, it stops pinning and tells you.</p></details></section></main>
+<footer><p>Free software under the <a href="https://github.com/MrErrorSan/AutoPin/blob/main/LICENSE">GPL</a>. Not affiliated with Microsoft; Windows is a trademark of Microsoft. Paintings: Claude Monet, <a href="https://clevelandart.org/art/1947.196">Low Tide at Pourville</a>, and John Frederick Kensett, <a href="https://clevelandart.org/art/1967.5">An October Day in the White Mountains</a>, Cleveland Museum of Art.</p></footer>
 </body>
 </html>
