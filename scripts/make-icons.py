@@ -12,10 +12,10 @@ sizes = [16, 20, 24, 32, 40, 48, 64, 256]
 images = {}
 with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     tmp = pathlib.Path(tmp)
-    jobs = [(f"icon-{n}", "logo-small" if n <= 24 else "logo", n) for n in sizes] + [("tray-32", "logo-small", 32)]
+    jobs = [(f"icon-{n}", n) for n in sizes] + [("tray-32", 32)]
     x, tags = 0, ""
-    for _, svg, n in jobs:
-        tags += f'<img src="{(brand / (svg + ".svg")).as_uri()}" width="{n}" height="{n}" style="position:absolute;top:0;left:{x}px">'
+    for _, n in jobs:
+        tags += f'<img src="{(brand / "logo.svg").as_uri()}" width="{n}" height="{n}" style="position:absolute;top:0;left:{x}px">'
         x += n
     (tmp / "sheet.html").write_text(f"<!doctype html><body>{tags}", encoding="utf-8")
     shot = tmp / "sheet.png"
@@ -24,7 +24,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
                     (tmp / "sheet.html").as_uri()], check=True, capture_output=True, timeout=60)
     sheet = Image.open(shot).convert("RGBA")
     x = 0
-    for name, _, n in jobs:
+    for name, n in jobs:
         images[name] = sheet.crop((x, 0, x + n, n))
         x += n
 
