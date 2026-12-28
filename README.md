@@ -4,7 +4,8 @@
 
 <p align="center">
   <b>Virtual desktops per monitor for Windows 11.</b><br>
-  Keep one monitor still while the others switch virtual desktops.
+  Keep one monitor still while the others switch virtual desktops.<br>
+  <a href="https://mrerrorsan.github.io/AutoPin/">Website, with a live demo</a>
 </p>
 
 <p align="center">
