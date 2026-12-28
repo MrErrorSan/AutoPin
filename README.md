@@ -36,11 +36,18 @@ AutoPin does that for you. Tell it which monitor should stay the same, and it pi
 
 You need Windows 11 version 24H2 or later, 64-bit. Administrator rights aren't needed.
 
-1. Download `AutoPin-Setup-<version>.exe` from [the latest release](../../releases/latest).
-2. Run it. It isn't code-signed yet, so if SmartScreen warns, choose **More info → Run anyway**.
-3. Open AutoPin, click the monitor that should stay the same, and choose **Pin all**.
+Paste this into PowerShell. It installs the latest release and opens AutoPin:
 
-To update, run the newer setup. To remove AutoPin, uninstall it from **Settings → Apps**.
+```powershell
+irm https://raw.githubusercontent.com/MrErrorSan/AutoPin/main/install.ps1 | iex
+```
+
+Then click the monitor that should stay the same, and choose **Pin all**.
+
+Prefer to download it yourself? Get `AutoPin-Setup-<version>.exe` from [the latest release](../../releases/latest) and run
+it. It isn't code-signed yet, so if SmartScreen warns, choose **More info → Run anyway**.
+
+To update, run the same command again. To remove AutoPin, uninstall it from **Settings → Apps**.
 
 ## Use it
 
