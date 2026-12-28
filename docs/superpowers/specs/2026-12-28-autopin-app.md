@@ -35,8 +35,8 @@ Default. AutoPin never creates, removes or switches virtual desktops.
 
 One window and a tray icon, in the same style as ThinkVision Control (Rust + Slint, light and dark).
 
-**The look** (changed 2026-12-28: Saad chose mock B): [mocks/final.html](mocks/final.html) is the reference, and
-[brand/BRAND.md](brand/BRAND.md) has the logo and colours. The displays are drawn as screens at the top, each with its
+**The look:** [brand/BRAND.md](brand/BRAND.md) has the logo and colours, and
+[the screenshot](../../screenshots/autopin.png) shows the window. The displays are drawn as screens at the top, each with its
 name and setting. Click one to see its three setting buttons and its apps, each with a Default / Always pin / Never pin
 choice. Below are the exceptions for apps that aren't open, and Start with Windows.
 

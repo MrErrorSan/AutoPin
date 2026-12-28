@@ -195,7 +195,7 @@ fn main() -> Result<(), slint::PlatformError> {
         Box::new(|view| {
             let _ = slint::invoke_from_event_loop(move || {
                 with(|a| {
-                    // The first view: open on the first display that isn't a laptop's own, as in the mock.
+                    // The first view: open on the first display that isn't a laptop's own.
                     if a.view.replace(view).displays.is_empty() {
                         let view = a.view.borrow();
                         let first = view.displays.iter().find(|d| !d.display.laptop).or(view.displays.first());
