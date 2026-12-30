@@ -15,6 +15,7 @@ export global Theme {
     out property <color> on-accent: dark ? #000000 : #ffffff;
     out property <color> error: dark ? #ff99a4 : #c42b1c;
     out property <color> success: dark ? #6ccb5f : #0f7b0f;
+    out property <color> shadow: dark ? #0000001f : #00000007;
     out property <length> radius: 6px;
 }
 
@@ -23,6 +24,11 @@ export global Icons {
     out property <string> pin: "M12 17v5M9 10.8a2 2 0 0 1-1.1 1.8l-1.8.9A2 2 0 0 0 5 15.2V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.8a2 2 0 0 0-1.1-1.7l-1.8-.9a2 2 0 0 1-1.1-1.8V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z";
     out property <string> error: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 7v6M12 16.5v.1";
     out property <string> wait: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M12 6v6l4 2";
+    out property <string> download: "M12 3v12M7 10.5l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2";
+    out property <string> done: "M2 12a10 10 0 1 0 20 0a10 10 0 1 0 -20 0M7.8 12.4l2.9 2.9 5.6-5.8";
+    out property <string> restart: "M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8M21 3v5h-5";
+    out property <string> external: "M7 17L17 7M8 7h9v9";
+    out property <string> close: "M6 6l12 12M18 6L6 18";
 }
 
 export component Icon inherits Path {

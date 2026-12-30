@@ -1,6 +1,7 @@
 import { ScrollView } from "std-widgets.slint";
 import { Theme, Icons, Icon } from "theme.slint";
-import { CardFrame, RowDivider, Choice, Screen, Toggle, SyncCombo } from "controls.slint";
+import { CardFrame, RowDivider, Choice, Screen, Toggle, SyncCombo, PushButton } from "controls.slint";
+import { UpdateButton, UpdatePanel } from "update.slint";
 
 export struct AppItem {
     key: string,
@@ -93,6 +94,20 @@ export component MainWindow inherits Window {
     callback set-mode(int);
     callback set-rule(string, string, int);
     callback set-start(bool);
+
+    in property <string> version;
+    in property <int> update-kind;          // 0 none, 1 ready, 2 updated, 3 failed
+    in property <string> update-title;
+    in property <string> update-message;
+    in property <bool> updatable;
+    in property <bool> automatic;
+    in property <bool> checking;
+    in property <string> check-result;
+    callback update-restart();
+    callback update-check();
+    callback update-dismiss();
+    callback update-page();
+    callback set-automatic(bool);
 
     property <DisplayItem> current: root.displays[root.selected];
     property <int> count: root.displays.length;
@@ -229,7 +244,65 @@ export component MainWindow inherits Window {
                     }
                 }
             }
+
+            CardFrame {
+                VerticalLayout {
+                    if root.updatable: HorizontalLayout {
+                        padding: 16px;
+                        spacing: 12px;
+                        Text { text: "Update automatically"; horizontal-stretch: 1; vertical-alignment: center; color: Theme.text; }
+                        Text { text: root.automatic ? "On" : "Off"; vertical-alignment: center; color: Theme.text; accessible-role: none; }
+                        Toggle {
+                            label: "Update automatically";
+                            checked: root.automatic;
+                            toggled(on) => { root.set-automatic(on); }
+                        }
+                    }
+                    if root.updatable: RowDivider { }
+                    HorizontalLayout {
+                        padding: 12px;
+                        padding-left: 16px;
+                        padding-right: 16px;
+                        spacing: 12px;
+                        VerticalLayout {
+                            horizontal-stretch: 1;
+                            min-height: 36px;
+                            alignment: center;
+                            Text { text: "AutoPin " + root.version; color: Theme.text; }
+                            if root.check-result != "": Text { text: root.check-result; font-size: 12px; wrap: word-wrap; color: Theme.text-secondary; }
+                        }
+                        if root.updatable && root.update-kind != 0: VerticalLayout {
+                            alignment: center;
+                            news := UpdateButton {
+                                kind: root.update-kind;
+                                name: root.update-title;
+                                tip: !panel.open;
+                                clicked => {
+                                    panel.show({ x: news.absolute-position.x + news.width, y: news.absolute-position.y + news.height });
+                                }
+                            }
+                        }
+                        if root.updatable: VerticalLayout {
+                            alignment: center;
+                            PushButton { text: "Check now"; enabled: !root.checking; clicked => { root.update-check(); } }
+                        }
+                    }
+                }
+            }
         }
+    }
+
+    panel := UpdatePanel {
+        width: 100%;
+        height: 100%;
+        kind: root.update-kind;
+        title: root.update-title;
+        message: root.update-message;
+        checking: root.checking;
+        restart => { root.update-restart(); }
+        retry => { root.update-check(); }
+        page => { root.update-page(); }
+        dismiss => { root.update-dismiss(); }
     }
 }
 
@@ -237,7 +310,9 @@ export component Tray inherits SystemTrayIcon {
     in property <[DisplayItem]> displays;
     in property <bool> settling;
     in property <string> hint: "AutoPin";
+    in property <string> update;            // the version that is ready
     callback open();
+    callback update-restart();
     callback set-mode(int, int);
     callback quit();
 
@@ -247,6 +322,7 @@ export component Tray inherits SystemTrayIcon {
     clicked => { root.open(); }
 
     Menu {
+        if root.update != "": MenuItem { title: "Restart to update to " + root.update; activated => { root.update-restart(); } }
         MenuItem { title: "Open AutoPin"; activated => { root.open(); } }
         MenuSeparator { }
         for d[i] in root.displays: Menu {

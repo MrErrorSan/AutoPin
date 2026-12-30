@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 autopin-core = { workspace = true }
 slint = { workspace = true }
+updater = { workspace = true }
 winvd = "=0.0.49"
 
 [build-dependencies]

@@ -1,7 +1,7 @@
 // Drawn here where the std widget would take the Windows accent instead of the brand's; from Raasta and
 // thinkvision-control.
 import { ComboBox } from "std-widgets.slint";
-import { Theme } from "theme.slint";
+import { Theme, Icon } from "theme.slint";
 
 component FocusRing inherits Rectangle {
     in property <length> radius: Theme.radius + 3px;
@@ -71,6 +71,78 @@ export component Choice inherits Rectangle {
         }
     }
     if fs.has-focus: FocusRing { }
+}
+
+export component PushButton inherits Rectangle {
+    in property <string> text;
+    in property <string> icon;
+    in property <bool> primary;
+    in property <bool> enabled: true;
+    callback clicked;
+    property <color> ink: !root.enabled ? Theme.text-secondary : root.primary ? Theme.on-accent : Theme.text;
+    height: 32px;
+    border-radius: Theme.radius;
+    border-width: root.primary && root.enabled ? 0px : 1px;
+    border-color: Theme.control-stroke;
+    background: !root.enabled ? transparent : root.primary ? (ta.has-hover ? Theme.accent.mix(Theme.card-bg, 88%) : Theme.accent) : ta.has-hover ? Theme.hover : transparent;
+    forward-focus: fs;
+    accessible-role: button;
+    accessible-label: root.text;
+    accessible-enabled: root.enabled;
+    accessible-action-default => { if root.enabled { root.clicked(); } }
+    HorizontalLayout {
+        padding-left: root.icon == "" ? 12px : 10px;
+        padding-right: 12px;
+        spacing: 7px;
+        if root.icon != "": VerticalLayout { alignment: center; Icon { size: 14px; commands: root.icon; stroke: root.ink; } }
+        Text { text: root.text; vertical-alignment: center; color: root.ink; accessible-role: none; }
+    }
+    ta := TouchArea {
+        enabled: root.enabled;
+        clicked => { root.clicked(); }
+    }
+    fs := FocusScope {
+        x: 0;
+        width: 0;
+        enabled: root.enabled;
+        key-pressed(e) => {
+            if e.text == Key.Space || e.text == Key.Return { root.clicked(); return accept; }
+            reject
+        }
+    }
+    if fs.has-focus: FocusRing { }
+}
+
+// Only for a picture that needs no words; `name` is its tooltip and what a screen reader says.
+export component IconButton inherits Rectangle {
+    in property <string> name;
+    in property <string> commands;
+    in property <color> stroke;
+    in property <bool> framed;
+    in property <bool> tip: true;
+    callback clicked;
+    width: 32px;
+    height: 32px;
+    border-radius: Theme.radius;
+    border-width: root.framed ? 1px : 0px;
+    border-color: Theme.control-stroke;
+    background: ta.has-hover ? Theme.hover : transparent;
+    forward-focus: fs;
+    accessible-role: button;
+    accessible-label: root.name;
+    accessible-action-default => { root.clicked(); }
+    Icon { size: 16px; commands: root.commands; stroke: root.stroke; }
+    ta := TouchArea { clicked => { root.clicked(); } }
+    fs := FocusScope {
+        x: 0;
+        width: 0;
+        key-pressed(e) => {
+            if e.text == Key.Space || e.text == Key.Return { root.clicked(); return accept; }
+            reject
+        }
+    }
+    if fs.has-focus: FocusRing { }
+    if root.tip: Tooltip { text: @markdown("\{root.name}"); }
 }
 
 // A display drawn as a screen on its stand, or on a laptop's base.

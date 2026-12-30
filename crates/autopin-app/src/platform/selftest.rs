@@ -44,16 +44,18 @@ pub fn run() -> bool {
     let Some(window) = invisible_window() else { return false };
     let sys = &mut VirtualDesktops;
     let hwnd = window.0 as isize;
-    // Windows needs a moment to take a new window in.
+    // Windows needs a moment to take a new window in, and gives it a desktop a little after that.
     let end = Instant::now() + Duration::from_secs(5);
-    while sys.is_pinned(hwnd).is_err() {
+    let home = loop {
+        if let (Ok(_), Ok(home)) = (sys.is_pinned(hwnd), sys.desktop(hwnd)) {
+            break home;
+        }
         if Instant::now() > end {
             return false;
         }
         pump(window);
         std::thread::sleep(Duration::from_millis(10));
-    }
-    let Ok(home) = sys.desktop(hwnd) else { return false };
+    };
     let pins = sys.pin(hwnd).is_ok() && sys.is_pinned(hwnd) == Ok(true);
     let restores = sys.move_to(hwnd, &home).is_ok() && sys.is_pinned(hwnd) == Ok(false) && sys.desktop(hwnd) == Ok(home);
     let unpins = sys.pin(hwnd).is_ok() && sys.unpin(hwnd).is_ok() && sys.is_pinned(hwnd) == Ok(false);

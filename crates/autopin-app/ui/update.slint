@@ -1,0 +1,119 @@
+// News about an update: a small button beside Check now, and the panel it opens.
+import { Theme, Icons, Icon } from "theme.slint";
+import { PushButton, IconButton } from "controls.slint";
+
+// 1 ready, 2 updated, 3 failed
+global News {
+    pure public function icon(kind: int) -> string { return kind == 1 ? Icons.download : kind == 2 ? Icons.done : Icons.error; }
+    pure public function tint(kind: int) -> color { return kind == 1 ? Theme.accent : kind == 2 ? Theme.success : Theme.error; }
+}
+
+export component UpdateButton inherits IconButton {
+    in property <int> kind;
+    framed: true;
+    commands: News.icon(root.kind);
+    stroke: News.tint(root.kind);
+}
+
+// Over the whole window; the app calls show() with the place of the button.
+export component UpdatePanel inherits Rectangle {
+    in property <int> kind;                 // 0 none, 1 ready, 2 updated, 3 failed
+    in property <string> title;
+    in property <string> message;
+    in property <bool> checking;
+    callback restart();
+    callback retry();
+    callback page();
+    callback dismiss();
+
+    out property <bool> open;
+    property <Point> at;                    // the button's bottom right corner
+    public function show(corner: Point) {
+        root.at = corner;
+        root.open = true;
+    }
+    property <string> icon: News.icon(root.kind);
+    property <color> tint: News.tint(root.kind);
+    // A finished update has nothing left to say once it was read.
+    function close() {
+        if !root.open { return; }
+        root.open = false;
+        if root.kind == 2 { root.dismiss(); }
+    }
+    changed kind => { if root.kind == 0 { root.open = false; } }
+
+    // The panel doesn't move with the page.
+    changed width => { root.close(); }
+    changed height => { root.close(); }
+    if root.open: TouchArea {
+        clicked => { root.close(); }
+        scroll-event(e) => { root.close(); reject }
+    }
+
+    if root.open && root.kind != 0: panel := Rectangle {
+        property <bool> shown;
+        x: max(20px, root.at.x - self.width);
+        y: root.at.y - 40px - self.height + (self.shown ? 0px : 6px);
+        width: min(360px, root.width - 40px);
+        height: content.preferred-height;
+        opacity: self.shown ? 1 : 0;
+        animate y, opacity { duration: 140ms; easing: ease-out; }
+        init => { self.shown = true; keys.focus(); }
+
+        // The software renderer draws no shadows, so this is one.
+        for i in 4: Rectangle {
+            x: -i * 1px - 1px;
+            y: -i * 1px + 1px;
+            width: parent.width + 2 * (i + 1) * 1px;
+            height: parent.height + 2 * (i + 1) * 1px;
+            border-radius: 9px + i * 1px;
+            background: Theme.shadow;
+        }
+        Rectangle {
+            border-radius: 8px;
+            border-width: 1px;
+            border-color: Theme.control-stroke;
+            background: Theme.card-bg;
+            TouchArea { }   // a click on the panel doesn't close it
+        }
+        keys := FocusScope {
+            accessible-role: groupbox;
+            accessible-label: root.title;
+            key-pressed(e) => {
+                if e.text == Key.Escape { root.close(); return accept; }
+                reject
+            }
+            content := VerticalLayout {
+                padding: 8px;
+                padding-left: 16px;
+                padding-bottom: 16px;
+                HorizontalLayout {
+                    spacing: 10px;
+                    VerticalLayout { alignment: center; Icon { size: 18px; commands: root.icon; stroke: root.tint; } }
+                    Text { text: root.title; font-weight: 600; horizontal-stretch: 1; vertical-alignment: center; overflow: elide; color: Theme.text; }
+                    IconButton {
+                        name: "Dismiss";
+                        commands: Icons.close;
+                        stroke: Theme.text-secondary;
+                        clicked => { root.open = false; root.dismiss(); }
+                    }
+                }
+                if root.message != "": HorizontalLayout {
+                    padding-left: 28px;
+                    padding-right: 8px;
+                    // Its own width: without it the height is that of one line.
+                    Text { width: panel.width - 60px; text: root.message; wrap: word-wrap; color: Theme.text-secondary; }
+                }
+                HorizontalLayout {
+                    padding-left: 28px;
+                    padding-top: 14px;
+                    alignment: start;
+                    spacing: 8px;
+                    if root.kind == 1: PushButton { text: "Restart now"; icon: Icons.restart; primary: true; clicked => { root.restart(); } }
+                    if root.kind == 3: PushButton { text: root.checking ? "Checking…" : "Try again"; icon: Icons.restart; primary: true; enabled: !root.checking; clicked => { root.retry(); } }
+                    PushButton { text: root.kind == 3 ? "Download" : "What's new"; icon: Icons.external; clicked => { root.page(); } }
+                }
+            }
+        }
+    }
+}

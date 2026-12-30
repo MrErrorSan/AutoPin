@@ -3,6 +3,7 @@
 //! `--startup` starts in the tray; `--self-test` is run by AutoPin itself (platform/selftest.rs).
 slint::include_modules!();
 mod platform;
+mod updates;
 mod worker;
 
 use autopin_core::engine::{AppRow, Notice, State, View};
@@ -10,7 +11,7 @@ use autopin_core::rules::{Mode, Rule};
 use platform::{autostart, efficiency, events, instance, selftest};
 use slint::winit_030::WinitWindowAccessor;
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
-use std::cell::RefCell;
+use std::cell::{OnceCell, RefCell};
 use std::path::PathBuf;
 use std::rc::Rc;
 use std::sync::mpsc::Sender;
@@ -27,6 +28,8 @@ struct App {
     apps: Rc<VecModel<AppItem>>,
     closed: Rc<VecModel<AppItem>>,
     commands: Sender<Command>,
+    updates: RefCell<updater::View>,
+    updater: OnceCell<updater::Updater>,
 }
 
 thread_local! { static APP: RefCell<Option<Rc<App>>> = const { RefCell::new(None) }; }
@@ -137,6 +140,16 @@ impl App {
         }
     }
 
+    fn refresh_updates(&self) {
+        updates::show(&self.updates.borrow(), self.window.borrow().as_ref(), self.tray.borrow().as_ref());
+    }
+
+    fn update(&self, f: impl FnOnce(&updater::Updater)) {
+        if let Some(updater) = self.updater.get() {
+            f(updater)
+        }
+    }
+
     fn show(self: &Rc<Self>) {
         if self.window.borrow().is_none() {
             let ui = MainWindow::new().expect("window");
@@ -155,12 +168,18 @@ impl App {
                     }
                 });
             });
+            ui.on_update_restart(|| with(|a| a.update(|u| u.restart())));
+            ui.on_update_check(|| with(|a| a.update(|u| u.check())));
+            ui.on_update_dismiss(|| with(|a| a.update(|u| u.dismiss())));
+            ui.on_update_page(|| with(|a| updates::open_page(&a.updates.borrow())));
+            ui.on_set_automatic(|on| with(|a| a.update(|u| u.set_automatic(on))));
             ui.window().on_close_requested(|| {
                 with(|a| a.closed());
                 slint::CloseRequestResponse::HideWindow
             });
             *self.window.borrow_mut() = Some(ui);
             self.refresh();
+            self.refresh_updates();
         }
         if let Some(ui) = self.window.borrow().as_ref() {
             let _ = ui.show();
@@ -188,6 +207,8 @@ fn main() -> Result<(), slint::PlatformError> {
         std::process::exit(if selftest::run() { 0 } else { 1 });
     }
     let instance::Start::Primary(listener) = instance::start() else { return Ok(()) };
+    // Before anything is pinned: the setup replaces this copy and starts the new one.
+    let Some(started) = updater::start(updates::config(), !has("--startup")) else { return Ok(()) };
     slint::BackendSelector::new().select()?;
 
     let commands = worker::start(
@@ -215,6 +236,8 @@ fn main() -> Result<(), slint::PlatformError> {
         apps: Rc::default(),
         closed: Rc::default(),
         commands: commands.clone(),
+        updates: RefCell::new(started.view().clone()),
+        updater: OnceCell::new(),
     });
     APP.with(|a| *a.borrow_mut() = Some(app.clone()));
 
@@ -231,18 +254,43 @@ fn main() -> Result<(), slint::PlatformError> {
     tray.set_displays(ModelRc::from(app.displays.clone()));
     tray.on_open(|| with(|a| a.show()));
     tray.on_set_mode(|i, m| with(|a| a.set_mode(i, m)));
+    tray.on_update_restart(|| with(|a| a.update(|u| u.restart())));
     tray.on_quit(|| {
         let _ = slint::quit_event_loop();
     });
     *app.tray.borrow_mut() = Some(tray);
 
-    if has("--startup") {
-        efficiency::set_window_visible(false);
-    } else {
+    if started.open_window {
         app.show();
+    } else {
+        efficiency::set_window_visible(false);
     }
+    // This tells the setup that this version works, and the old one is deleted. Not at once: a timer without a delay fires
+    // before Slint makes the windows.
+    let waiting = Rc::new(RefCell::new(Some(started)));
+    let started = waiting.clone();
+    slint::Timer::single_shot(Duration::from_secs(2), move || {
+        let Some(started) = started.take() else { return };
+        let updater = started.run(|view| {
+            let _ = slint::invoke_from_event_loop(move || {
+                with(|a| {
+                    a.updates.replace(view);
+                    a.refresh_updates();
+                })
+            });
+        });
+        with(|a| {
+            let _ = a.updater.set(updater);
+        });
+    });
     drop(app);
     slint::run_event_loop_until_quit()?;
+    // Shown until now, so it works: someone who quits within those 2 seconds must not get the old version back. The setup
+    // looks every 100 ms.
+    if let Some(started) = waiting.take() {
+        started.run(|_| ());
+        std::thread::sleep(Duration::from_millis(300));
+    }
 
     // After a close request the worker has already gone, and this returns at once.
     worker::quit(&commands);

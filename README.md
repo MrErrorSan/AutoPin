@@ -31,7 +31,8 @@ AutoPin does that for you. Tell it which monitor should stay the same, and it pi
 - **Follows your windows:** drag one to another monitor and it takes on that monitor's setting.
 - **Remembers your monitors** when you unplug them, on any port or dock.
 - **Cleans up:** when you quit, AutoPin's pins are removed and windows go back to their own desktops.
-- **Small and private:** a tray app using about 35 MB of memory. No account, no ads, no internet connection.
+- **Small and private:** a tray app using about 35 MB of memory. No account and no ads. It goes online only to check
+  GitHub for an update once a week, and you can turn that off.
 
 ## Install
 
@@ -48,7 +49,8 @@ Then click the monitor that should stay the same, and choose **Pin all**.
 Prefer to download it yourself? Get `AutoPin-Setup-<version>.exe` from [the latest release](../../releases/latest) and run
 it. It isn't code-signed yet, so if SmartScreen warns, choose **More info → Run anyway**.
 
-To update, run the same command again. To remove AutoPin, uninstall it from **Settings → Apps**.
+AutoPin updates itself: it downloads a new version quietly and installs it the next time it starts. Version 0.0.1 can't do
+that yet, so run the command above once more. To remove AutoPin, uninstall it from **Settings → Apps**.
 
 ## Use it
 
